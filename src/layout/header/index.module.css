@@ -1,0 +1,50 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 50px;
+    background-color: var(--bg-secondary);
+    padding: 0 20px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+}
+.left{
+    display: flex;
+    align-items: center;
+}
+.nickName{
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: color 0.3s ease;
+}
+.nickName:hover {
+    color: var(--accent-color);
+}
+.userInfo {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+}
+.userInfo:hover {
+    background-color: var(--bg-primary);
+}
+
+/* 主题切换按钮样式 */
+.themeToggleBtn {
+    transition: all 0.3s ease;
+    border-radius: 6px;
+}
+
+.themeToggleBtn:hover {
+    background-color: var(--bg-primary) !important;
+    transform: scale(1.05);
+}
+.right {
+    display: flex;
+    align-items: center;
+}
