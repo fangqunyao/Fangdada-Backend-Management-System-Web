@@ -14,6 +14,7 @@ import Menu from "@/views/menu";
 import Post from "@/views/post";
 import Profile from "@/views/profile";
 import AuthLoader from "@/router/AuthLoader";
+import RouteErrorBoundary from "@/router/RouteErrorBoundary";
 
 const router = createBrowserRouter([
   {
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     loader: AuthLoader,
+    errorElement: <RouteErrorBoundary />,
     children: [
       { path: "/dashboard", element: <Dashboard /> },
       { path: "/userList", element: <User /> },
@@ -36,10 +38,10 @@ const router = createBrowserRouter([
     ],
   },
 
-  { path: "/", element: <Navigate to="/home" /> },
-  { path: "/login", element: <Login /> },
-  { path: "/403", element: <Forbidden /> },
-  { path: "*", element: <NotFound /> },
+  { path: "/", element: <Navigate to="/home" />, errorElement: <RouteErrorBoundary /> },
+  { path: "/login", element: <Login />, errorElement: <RouteErrorBoundary /> },
+  { path: "/403", element: <Forbidden />, errorElement: <RouteErrorBoundary /> },
+  { path: "*", element: <NotFound />, errorElement: <RouteErrorBoundary /> },
 ]);
 
 export default router;

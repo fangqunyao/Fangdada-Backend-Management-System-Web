@@ -1,12 +1,12 @@
+import { useEffect } from "react";
 import {
+  Navigate,
   Outlet,
   useLocation,
   useRouteLoaderData,
-  Navigate,
 } from "react-router-dom";
 import { Layout } from "antd";
-import { useStore } from "../store/index";
-import { useEffect } from "react";
+import { useStore } from "../store";
 import styles from "./index.module.css";
 import NavHeader from "./header";
 import { Footer } from "./footer";
@@ -15,7 +15,6 @@ import TabsNavigation from "./tabs";
 
 const { Sider } = Layout;
 
-// 路由路径映射到标签名称
 const pathToLabelMap: Record<string, string> = {
   "/dashboard": "仪表盘",
   "/userList": "用户管理",
@@ -27,27 +26,49 @@ const pathToLabelMap: Record<string, string> = {
   "/profile": "个人信息",
 };
 
+type LayoutLoaderData = {
+  menuListPath?: string[];
+  permissionLoadFailed?: boolean;
+};
+
 export default function LayoutComponent() {
   const { collapsed, addTab } = useStore();
   const location = useLocation();
   const currentPath = location.pathname;
-  const data = useRouteLoaderData("layout"); //获取当前权限路由路径
+  const data = useRouteLoaderData("layout") as LayoutLoaderData | undefined;
   const staticMenuPaths = ["/dashboard", "/home", "/profile", "/403"];
-
-  if (!data.menuListPath.includes(currentPath) && !staticMenuPaths.includes(currentPath)) {
-    return <Navigate to="/403" />;
-  }
+  const menuListPath = data?.menuListPath ?? [];
+  const permissionLoadFailed = data?.permissionLoadFailed ?? false;
 
   useEffect(() => {
     const label = pathToLabelMap[currentPath];
-    if (label) {
-      addTab({
-        label,
-        key: currentPath,
-        closable: true,
-      });
+
+    if (!label) {
+      return;
     }
-  }, [location.pathname, addTab]);
+
+    addTab({
+      label,
+      key: currentPath,
+      closable: true,
+    });
+  }, [currentPath, addTab]);
+
+  if (
+    permissionLoadFailed &&
+    !menuListPath.includes(currentPath) &&
+    !staticMenuPaths.includes(currentPath)
+  ) {
+    return <Navigate to="/home" replace />;
+  }
+
+  if (
+    !permissionLoadFailed &&
+    !menuListPath.includes(currentPath) &&
+    !staticMenuPaths.includes(currentPath)
+  ) {
+    return <Navigate to="/403" replace />;
+  }
 
   return (
     <Layout style={{ minHeight: "100vh" }}>

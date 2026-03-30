@@ -5,7 +5,15 @@ export default {
 
   getItem: (key: string) => {
     const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : null;
+    if (value === null) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
   },
 
   removeItem: (key: string) => {
