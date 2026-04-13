@@ -8,8 +8,8 @@ export default defineConfig({
     // open: true,
     proxy: {
       "/api": {
-        // target: "https://admin-api.010814.xyz",
-        target: "http://localhost:2002",
+        target: "https://admin-api.010814.xyz",
+        // target: "http://localhost:2002",
         changeOrigin: true,
         // rewrite: (path) => path.replace(/^\/api/, ""),
       },
