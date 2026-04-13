@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Modal, Input, Button } from "antd";
 interface ResetPasswordProps {
   visible: boolean;
@@ -15,12 +15,18 @@ const ResetPassword = ({
   onCancel,
 }: ResetPasswordProps) => {
   const [password, setPassword] = useState("");
+  const [submitLoading, setSubmitLoading] = useState<boolean>(false);
 
-  const handleOk = () => {
-    if (typeof onOk === "function") {
-      onOk(password); 
+  const handleOk = async () => {
+    setSubmitLoading(true);
+    try {
+      if (typeof onOk === "function") {
+        await onOk(password);
+      }
+    } finally {
+      setSubmitLoading(false);
+      setPassword("");
     }
-    setPassword("");
   };
 
   const handleCancel = () => {
@@ -36,11 +42,12 @@ const ResetPassword = ({
       open={visible} // 注意：Ant Design 5.x 使用 open 而不是 visible
       onOk={handleOk}
       onCancel={handleCancel}
+      confirmLoading={submitLoading}
       footer={[
         <Button key="cancel" onClick={handleCancel}>
           取消
         </Button>,
-        <Button key="submit" type="primary" onClick={handleOk}>
+        <Button key="submit" type="primary" onClick={handleOk} loading={submitLoading}>
           确定
         </Button>,
       ]}

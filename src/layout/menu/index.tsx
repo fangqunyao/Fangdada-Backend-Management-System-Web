@@ -1,9 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  AppstoreOutlined,
   MailOutlined,
-  SettingOutlined,
   UserOutlined,
   SolutionOutlined,
   LaptopOutlined,
@@ -14,7 +12,6 @@ import { Menu } from "antd";
 import styles from "./index.module.css";
 import { useStore } from "@/store/index";
 import type { MenuItem } from "@/store/index";
-import storage from "@/utils/storage";
 
 type AntdMenuItem = Required<MenuProps>["items"][number];
 

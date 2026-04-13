@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { Row, Col, Card, Button, Statistic, Avatar, List } from "antd";
+import { Row, Col, Card, Button, Statistic, Avatar } from "antd";
 import {
   RocketOutlined,
   SafetyCertificateOutlined,
@@ -14,15 +13,16 @@ import {
 import styles from "./index.module.css";
 
 const Home = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
+  // 滚动状态监听（预留，用于后续导航栏样式切换）
+  // const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     setIsScrolled(window.scrollY > 50);
+  //   };
+  //   window.addEventListener("scroll", handleScroll);
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, []);
 
   const scrollToSection = (id: any) => {
     const element = document.getElementById(id);

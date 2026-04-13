@@ -47,4 +47,22 @@
 .right {
     display: flex;
     align-items: center;
+    gap: 4px;
+}
+
+/* Header 操作按钮 hover 效果 */
+.right button {
+    border-radius: 50% !important;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast) ease;
+}
+
+.right button:hover {
+    background: rgba(139, 92, 246, 0.1) !important;
+    color: var(--accent-purple) !important;
+    transform: scale(1.1);
 }

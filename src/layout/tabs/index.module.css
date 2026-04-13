@@ -3,6 +3,8 @@
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border-color);
   transition: all 0.3s ease;
+  /* Tab 容器入场动画 */
+  animation: slideDown var(--transition-fast) ease;
 }
 
 .tabsWrapper :global(.ant-tabs) {
@@ -15,7 +17,12 @@
 
 .tabsWrapper :global(.ant-tabs-tab) {
   color: var(--text-secondary) !important;
-  transition: all 0.3s ease;
+  transition: all var(--transition-fast) ease;
+}
+
+/* Tab 标签项平滑过渡 */
+.tabItem {
+  transition: all var(--transition-fast) ease;
 }
 
 .tabsWrapper :global(.ant-tabs-tab:hover) {

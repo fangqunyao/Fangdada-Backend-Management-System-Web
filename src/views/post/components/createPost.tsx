@@ -1,5 +1,5 @@
-import React, { useState, useImperativeHandle } from "react";
-import { Modal, Form, Input, Button, Radio, Col } from "antd";
+import { useState, useImperativeHandle } from "react";
+import { Modal, Form, Input, Radio } from "antd";
 import postApi from "@/api/post";
 
 interface Iprops {
@@ -16,6 +16,7 @@ interface Ipost {
 }
 const CreatePost = (props: Iprops) => {
   const [visible, setVisible] = useState(false);
+  const [submitLoading, setSubmitLoading] = useState(false);
   const [post, setPost] = useState<Ipost>();
   const [action, setAction] = useState<"create" | "edit">();
   const [form] = Form.useForm();
@@ -31,6 +32,7 @@ const CreatePost = (props: Iprops) => {
     }
   };
   const onFinish = async (values: any) => {
+    setSubmitLoading(true);
     try {
       if (action === "create") {
         const res = await postApi.AddPost(values);
@@ -49,6 +51,8 @@ const CreatePost = (props: Iprops) => {
     } catch (error) {
       console.error("提交失败:", error);
       // 可以在这里提示用户错误信息
+    } finally {
+      setSubmitLoading(false);
     }
   };
   const onCancel = () => {
@@ -69,6 +73,7 @@ const CreatePost = (props: Iprops) => {
           //   setVisible(false);
         }}
         onCancel={onCancel}
+        confirmLoading={submitLoading}
       >
         <Form form={form} onFinish={onFinish}>
           <Form.Item

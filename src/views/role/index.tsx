@@ -1,18 +1,21 @@
 import styles from "./index.module.css";
-import { Button, Input, Table, Form, Switch, Modal, Card } from "antd";
+import { Input, Table, Switch, Modal, Card } from "antd";
 import { useState, useEffect } from "react";
 import roleApi from "@/api/role";
 import type { getRoleList } from "@/types/role";
 import AuthButton from "@/components/AuthButton";
+import EmptyState from "@/components/EmptyState";
 import CreateRole from "./components/createRole";
 import SetPermission from "./components/setPermission";
 import { useRef } from "react";
 
 export default function Role() {
   const [roleList, setRoleList] = useState<getRoleList[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
 
-  const roleRef = useRef<any>();
-  const permissionRef = useRef<any>();
+  const roleRef = useRef<any>(null);
+  const permissionRef = useRef<any>(null);
 
   function openAdd() {
     roleRef.current?.openModal("create");
@@ -38,9 +41,12 @@ export default function Role() {
 
   // 搜索功能
   const handleSearch = (value: string) => {
-    console.log(value);
+    setSearchLoading(true);
     roleApi.getRoleList({ roleName: value }).then((res) => {
       setRoleList(res.list);
+      setSearchLoading(false);
+    }).catch(() => {
+      setSearchLoading(false);
     });
   };
 
@@ -80,6 +86,7 @@ export default function Role() {
     total: 0,
   });
   const getRoleList = (pageNum = 1, pageSize = 5) => {
+    setLoading(true);
     roleApi.getRoleList({ pageNum, pageSize }).then((res) => {
       console.log(res.list);
       setRoleList(res.list);
@@ -88,6 +95,9 @@ export default function Role() {
         pageSize: pageSize,
         total: res.total,
       });
+      setLoading(false);
+    }).catch(() => {
+      setLoading(false);
     });
   };
   const handleTableChange = (page: any, pageSize?: any) => {
@@ -174,7 +184,7 @@ export default function Role() {
     <div style={{ padding: 20 }}>
       {/* 搜索表单 */}
       <Card
-        className="searchCard"
+        className={styles.searchCard}
         style={{ marginBottom: 20 }}
         bodyStyle={{ padding: 24 }}
       >
@@ -187,6 +197,7 @@ export default function Role() {
               }}
               allowClear
               style={{ width: 300 }}
+              loading={searchLoading}
             />
           </div>
           <AuthButton permission="base:role:add" type="primary" onClick={openAdd}>
@@ -200,7 +211,7 @@ export default function Role() {
         rowKey="id"
         columns={columns}
         dataSource={roleList}
-        className="my-table"
+        className={styles.myTable}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
@@ -212,7 +223,8 @@ export default function Role() {
           showQuickJumper: true,
           showLessItems: false,
         }}
-        loading={false} // 如果需要 loading 状态可加
+        loading={loading}
+        locale={{ emptyText: <EmptyState description="暂无角色数据" /> }}
       />
       <CreateRole mref={roleRef} getRoleList={getRoleList}></CreateRole>
       <SetPermission mref={permissionRef}></SetPermission>

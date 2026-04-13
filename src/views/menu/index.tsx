@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
 import DynamicAntIcon from "@/components/DynamicAntIcon";
 import AuthButton from "@/components/AuthButton";
+import EmptyState from "@/components/EmptyState";
 import menuApi from "@/api/menu";
-import { Table, Button, Input, Space, Popconfirm, Card, message } from "antd";
+import { Table, Input, Space, Popconfirm, Card, message, Tag } from "antd";
 import CreateMenuModal from "./components/CreateMenuModal";
 import styles from "./index.module.css";
 
@@ -26,7 +27,9 @@ export default function Menu() {
   const [query, setQuery] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [editing, setEditing] = useState<MenuItem | null>(null);
-  const [idCounter, setIdCounter] = useState(4);
+  // ID计数器（预留，用于后续功能扩展）
+  // const [idCounter, setIdCounter] = useState(4);
+  const [loading, setLoading] = useState(false);
 
   const filtered = useMemo(() => {
     console.log(query, "2222");
@@ -40,9 +43,13 @@ export default function Menu() {
   }, [items, query]);
 
   useEffect(() => {
+    setLoading(true);
     menuApi.getMenuTreeList().then((res) => {
       console.log(res, "1111");
       setItems(res);
+      setLoading(false);
+    }).catch(() => {
+      setLoading(false);
     });
   }, []);
 
@@ -83,12 +90,16 @@ export default function Menu() {
       dataIndex: "menuType",
       key: "menuType",
       render: (v: number) => {
-        return (
-          {
-            1: "目录",
-            2: "菜单",
-            3: "按钮",
-          }[v] || "—"
+        const typeMap: Record<number, { text: string; color: string }> = {
+          1: { text: "目录", color: "#667eea" },
+          2: { text: "菜单", color: "#10b981" },
+          3: { text: "按钮", color: "#f59e0b" },
+        };
+        const typeInfo = typeMap[v];
+        return typeInfo ? (
+          <Tag color={typeInfo.color}>{typeInfo.text}</Tag>
+        ) : (
+          "—"
         );
       },
     },
@@ -154,7 +165,7 @@ export default function Menu() {
     <div style={{ padding: 20 }}>
       {/* 搜索表单 */}
       <Card
-        className="searchCard"
+        className={styles.searchCard}
         style={{ marginBottom: 20 }}
         bodyStyle={{ padding: 24 }}
       >
@@ -195,8 +206,10 @@ export default function Menu() {
         dataSource={filtered}
         columns={columns}
         rowKey="id"
-        className="my-table"
+        className={styles.myTable}
         pagination={{ pageSize: 8 }}
+        loading={loading}
+        locale={{ emptyText: <EmptyState description="暂无菜单数据" /> }}
       />
 
       <CreateMenuModal

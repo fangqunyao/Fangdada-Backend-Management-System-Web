@@ -10,6 +10,7 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  animation: slideUp var(--transition-normal) ease;
 }
 
 .searchCard::before {
@@ -94,6 +95,13 @@
   border-right: none;
 }
 
-.my-table :global(.ant-table-pagination) {
+.myTable :global(.ant-table-pagination) {
   margin-top: 16px;
+}
+
+/* 表格卡片动画效果 */
+.myTable {
+  animation: slideUp var(--transition-normal) ease;
+  animation-delay: 0.1s;
+  animation-fill-mode: both;
 }

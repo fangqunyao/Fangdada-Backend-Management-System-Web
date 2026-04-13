@@ -1,5 +1,5 @@
-import React, { useImperativeHandle, useState } from "react";
-import { Button, Modal, Form, Input, Select, TreeSelect } from "antd";
+import { useImperativeHandle, useState } from "react";
+import { Modal, Form, Input, Select, TreeSelect } from "antd";
 import deptApi from "@/api/dept";
 import userApi from "@/api/user";
 import type { DataType } from "@/types";
@@ -15,6 +15,7 @@ interface Iprops {
 }
 const CreateDept = (props: Iprops) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [submitLoading, setSubmitLoading] = useState(false);
   const [deptList, setDeptList] = useState<DataType[]>([]);
   const [userList, setUserList] = useState<any[]>([]);
   const [type, setType] = useState<string>();
@@ -35,18 +36,23 @@ const CreateDept = (props: Iprops) => {
   };
 
   const handleOk = async () => {
-    const values = await form.getFieldsValue();
-    if (!values) return;
-    if (type === "create") {
-      const res = await deptApi.createDept(values);
-      console.log("res:", res);
-    } else {
-      const res = await deptApi.updateDept(values);
-      console.log("res:", res);
-    }
+    setSubmitLoading(true);
+    try {
+      const values = await form.getFieldsValue();
+      if (!values) return;
+      if (type === "create") {
+        const res = await deptApi.createDept(values);
+        console.log("res:", res);
+      } else {
+        const res = await deptApi.updateDept(values);
+        console.log("res:", res);
+      }
 
-    props.onSendData && props.onSendData();
-    setIsModalOpen(false);
+      props.onSendData && props.onSendData();
+      setIsModalOpen(false);
+    } finally {
+      setSubmitLoading(false);
+    }
   };
 
   const handleCancel = () => {
@@ -76,6 +82,7 @@ const CreateDept = (props: Iprops) => {
         open={isModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}
+        confirmLoading={submitLoading}
       >
         <Form form={form}>
           <Form.Item name="id" hidden={true}></Form.Item>

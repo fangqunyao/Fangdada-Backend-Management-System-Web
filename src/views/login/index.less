@@ -19,3 +19,55 @@
         }
     }
 }
+
+/* 登录按钮渐变样式 */
+.loginBtn {
+  background: var(--gradient-primary) !important;
+  border: none !important;
+  height: 44px !important;
+  font-size: 16px !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  letter-spacing: 2px;
+  transition: all var(--transition-normal) ease !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+
+  &:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5) !important;
+  }
+
+  &:active {
+    transform: translateY(0) !important;
+  }
+}
+
+/* 输入框聚焦发光效果 */
+.loginForm {
+  .ant-input, .ant-input-password .ant-input {
+    border-radius: 8px !important;
+    transition: all var(--transition-normal) ease !important;
+
+    &:focus, &:hover {
+      border-color: var(--accent-purple) !important;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15) !important;
+    }
+  }
+}
+
+/* 表单卡片入场动画 */
+.loginCard {
+  animation: slideUp var(--transition-slow) ease;
+}
+
+/* 验证码图片样式 */
+.captchaImg {
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-fast) ease;
+
+  &:hover {
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
+}

@@ -1,7 +1,6 @@
 import axios from "axios";
 import { message as Message } from "antd";
 import storage from "./storage";
-import { useStore } from "../store";
 const url = import.meta.env.VITE_BASE_URL;
 
 const instance = axios.create({

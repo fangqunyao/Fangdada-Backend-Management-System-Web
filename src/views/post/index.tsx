@@ -21,6 +21,7 @@ import {
 } from "@ant-design/icons";
 import postApi from "@/api/post";
 import AuthButton from "@/components/AuthButton";
+import EmptyState from "@/components/EmptyState";
 import CreatePost from "./components/createPost";
 import styles from "./index.module.css";
 
@@ -306,6 +307,8 @@ const PositionList = () => {
           pageSizeOptions: ["5", "10", "20", "50"],
         }}
         loading={loading}
+        locale={{ emptyText: <EmptyState description="暂无岗位数据" /> }}
+        className={styles.myTable}
         scroll={{ x: "max-content" }}
       />
       <CreatePost mref={createPostRef} getPostList={getPostList} />

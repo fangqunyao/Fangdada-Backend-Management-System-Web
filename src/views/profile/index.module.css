@@ -1,6 +1,18 @@
 .profileContainer {
   padding: 20px;
   background: #f5f5f5;
+  /* 页面入场动画 */
+  animation: fadeIn var(--transition-normal) ease;
+}
+
+/* 头像渐变边框样式 */
+.avatarWrapper {
+  display: inline-block;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  animation: scaleIn var(--transition-normal) ease;
 }
 
 .profileContent {

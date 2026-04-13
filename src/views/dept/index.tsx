@@ -15,12 +15,14 @@ import type { TableColumnsType } from "antd";
 import dayjs from "dayjs";
 import deptApi from "@/api/dept";
 import AuthButton from "@/components/AuthButton";
+import EmptyState from "@/components/EmptyState";
 import CreateDept from "./createDept";
 import { buildTree } from "@/utils/buildTree";
 import styles from "./index.module.css";
 
 export default function Dept() {
   const [deptList, setDeptList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
   const [tableSize, setTableSize] = useState<"default" | "middle" | "small">(
     "middle"
   );
@@ -108,6 +110,7 @@ export default function Dept() {
 
   // ----------- API 请求 ----------
   const getDeptListFn = async () => {
+    setLoading(true);
     try {
       const params = form.getFieldsValue();
       const res = await deptApi.getDeptList(params);
@@ -125,6 +128,8 @@ export default function Dept() {
       console.error("获取部门列表失败:", error);
       message.error("获取部门列表失败");
       setDeptList([]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -154,7 +159,7 @@ export default function Dept() {
     <div style={{ padding: 20 }}>
       {/* 搜索表单 */}
       <Card
-        className="searchCard"
+        className={styles.searchCard}
         style={{ marginBottom: 20 }}
         bodyStyle={{ padding: 24 }}
       >
@@ -223,7 +228,9 @@ export default function Dept() {
         dataSource={deptList}
         rowKey="key"
         size={tableSize === "default" ? undefined : tableSize}
-        className="my-table"
+        className={styles.myTable}
+        loading={loading}
+        locale={{ emptyText: <EmptyState description="暂无部门数据" /> }}
         style={{ ["--custom-row-padding" as any]: `${customPadding}px` }}
         expandable={{
           expandedRowKeys: expandedKeys,

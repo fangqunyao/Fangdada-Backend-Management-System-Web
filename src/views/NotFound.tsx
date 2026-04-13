@@ -1,27 +1,68 @@
 import React from 'react';
+import { Result, Button } from 'antd';
+import { useNavigate } from 'react-router-dom';
 
-const NotFound: React.FC = () => (
-    <div style={{
+const NotFound: React.FC = () => {
+  const navigate = useNavigate();
+
+  return (
+    <div
+      style={{
+        height: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
         justifyContent: 'center',
-        height: '100vh',
-        fontFamily: 'sans-serif',
-        background: '#f8f9fa'
-    }}>
-        <h1 style={{ fontSize: '6rem', margin: 0, color: '#adb5bd' }}>404</h1>
-        <h2 style={{ color: '#495057' }}>页面未找到</h2>
-        <p style={{ color: '#868e96' }}>抱歉，您访问的页面不存在。</p>
-        <a href="/" style={{
-            marginTop: '1rem',
-            color: '#1976d2',
-            textDecoration: 'none',
-            fontWeight: 'bold'
-        }}>
+        alignItems: 'center',
+        // 渐变背景装饰
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        position: 'relative',
+        overflow: 'hidden',
+        // 入场动画
+        animation: 'fadeIn 0.5s ease',
+      }}
+    >
+      {/* 背景装饰圆 */}
+      <div
+        style={{
+          position: 'absolute',
+          width: '300px',
+          height: '300px',
+          borderRadius: '50%',
+          background: 'rgba(255, 255, 255, 0.1)',
+          top: '10%',
+          left: '10%',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          width: '200px',
+          height: '200px',
+          borderRadius: '50%',
+          background: 'rgba(255, 255, 255, 0.05)',
+          bottom: '20%',
+          right: '15%',
+        }}
+      />
+      <Result
+        status="404"
+        title="404"
+        subTitle="抱歉，您访问的页面不存在"
+        extra={
+          <Button type="primary" onClick={() => navigate('/')}>
             返回首页
-        </a>
+          </Button>
+        }
+        style={{
+          background: 'rgba(255, 255, 255, 0.95)',
+          padding: '48px',
+          borderRadius: '16px',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+          zIndex: 1,
+        }}
+      />
     </div>
-);
+  );
+};
 
 export default NotFound;

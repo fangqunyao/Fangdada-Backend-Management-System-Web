@@ -1,4 +1,4 @@
-import { Form, Modal, Tree } from "antd";
+import { Modal, Tree, Spin } from "antd";
 import { useState, useImperativeHandle, useEffect } from "react";
 import type { TreeDataNode } from "antd";
 import roleApi from "@/api/role";
@@ -41,6 +41,8 @@ const CreateRole = (props: Iprops) => {
   const [roleInfo, setRoleInfo] = useState<any>(null);
   const [checkedKeys, setCheckedKeys] = useState<React.Key[]>([]);
   const [halfCheckedKeys, setHalfCheckedKeys] = useState<React.Key[]>([]);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+  const [treeLoading, setTreeLoading] = useState(false);
   //   const [form] = Form.useForm();
 
   useEffect(() => {
@@ -66,18 +68,25 @@ const CreateRole = (props: Iprops) => {
     const menuIds = Array.from(
       new Set([...checkedKeysNum, ...halfCheckedKeysNum])
     );
-    console.log(menuIds, halfCheckedKeysNum, "333");
+    setConfirmLoading(true);
     roleApi.setRolePermission({ id: roleInfo.id, menuIds }).then(() => {
       props.getRoleList?.();
+      setConfirmLoading(false);
       onCancel();
+    }).catch(() => {
+      setConfirmLoading(false);
     });
   };
 
   const fetchMenu = async () => {
+    setTreeLoading(true);
     menuApi.getMenuTreeList().then((res) => {
       console.log(res, "1111");
       const rawMenuData: MenuNode[] = res;
       setTreeData(convertToTreeData(rawMenuData));
+      setTreeLoading(false);
+    }).catch(() => {
+      setTreeLoading(false);
     });
   };
 
@@ -86,17 +95,19 @@ const CreateRole = (props: Iprops) => {
   }));
 
   return (
-    <Modal title="编辑权限" open={modalVisible} onOk={onOk} onCancel={onCancel}>
+    <Modal title="编辑权限" open={modalVisible} onOk={onOk} onCancel={onCancel} confirmLoading={confirmLoading}>
       <div>角色名称：{roleInfo?.roleName}</div>
-      <Tree
-        checkable
-        treeData={treeData}
-        checkedKeys={checkedKeys}
-        onCheck={(keys, info) => {
-          setCheckedKeys(keys as React.Key[]);
-          setHalfCheckedKeys(info.halfCheckedKeys as React.Key[]);
-        }}
-      />
+      <Spin spinning={treeLoading} tip="加载中...">
+        <Tree
+          checkable
+          treeData={treeData}
+          checkedKeys={checkedKeys}
+          onCheck={(keys, info) => {
+            setCheckedKeys(keys as React.Key[]);
+            setHalfCheckedKeys(info.halfCheckedKeys as React.Key[]);
+          }}
+        />
+      </Spin>
     </Modal>
   );
 };

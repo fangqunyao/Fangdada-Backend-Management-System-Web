@@ -1,4 +1,4 @@
-import React, { useState, useImperativeHandle, useEffect } from "react";
+import { useState, useImperativeHandle } from "react";
 import { Modal, Form, Input, Select, Radio, Button, Row, Col } from "antd";
 import userApi from "@/api/user";
 import roleApi from "@/api/role";
@@ -31,6 +31,7 @@ const AddUserModal = (props: Iprops) => {
   const [userInfo, setUserInfo] = useState<userFormValues>();
   const [roleList, setRoleList] = useState<any[]>([]);
   const [deptList, setDeptList] = useState<any[]>([]);
+  const [submitLoading, setSubmitLoading] = useState<boolean>(false);
   const [form] = Form.useForm<userFormValues>();
 
   const openModal = (type: "create" | "edit", userId?: number) => {
@@ -75,21 +76,24 @@ const AddUserModal = (props: Iprops) => {
     form.resetFields();
   };
 
-  const onFinish = (values: userFormValues) => {
+  const onFinish = async (values: userFormValues) => {
     console.log("提交的用户数据:", values);
-    if (action === "create") {
-      userApi.addUser(values).then((res) => {
+    setSubmitLoading(true);
+    try {
+      if (action === "create") {
+        const res = await userApi.addUser(values);
         console.log("新增用户成功", res);
         props.sendData && props.sendData();
         handleCancel();
-      });
-    } else {
-      const submit = { ...values, id: userInfo.id };
-      userApi.updateUserInfo(submit).then((res) => {
+      } else {
+        const submit = { ...values, id: userInfo?.id };
+        const res = await userApi.updateUserInfo(submit);
         console.log("编辑用户成功", res);
         props.sendData && props.sendData();
         handleCancel();
-      });
+      }
+    } finally {
+      setSubmitLoading(false);
     }
   };
 
@@ -120,11 +124,12 @@ const AddUserModal = (props: Iprops) => {
       title={action === "edit" ? "编辑用户" : "新增用户"}
       open={isModalVisible}
       onCancel={handleCancel}
+      confirmLoading={submitLoading}
       footer={[
         <Button key="cancel" onClick={handleCancel}>
           取消
         </Button>,
-        <Button key="submit" type="primary" onClick={() => form.submit()}>
+        <Button key="submit" type="primary" onClick={() => form.submit()} loading={submitLoading}>
           确定
         </Button>,
       ]}

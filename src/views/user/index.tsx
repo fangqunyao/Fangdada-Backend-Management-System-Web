@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import styles from "./index.module.css";
 import {
   Table,
@@ -25,8 +25,12 @@ import {
 // import moment, { Moment } from "moment";
 import userApi from "@/api/user";
 import AuthButton from "@/components/AuthButton";
+import EmptyState from "@/components/EmptyState";
 import CreateUser from "./components/createUser";
 import ResetPassword from "./components/resetPassword";
+
+// 角色标签颜色数组 - 多彩渐变色
+const roleColors = ['#667eea', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -55,6 +59,8 @@ interface SearchFormValues {
 const UserManagement: React.FC = () => {
   const [form] = Form.useForm<SearchFormValues>();
   const [loading, setLoading] = useState<boolean>(false);
+  const [searchLoading, setSearchLoading] = useState<boolean>(false);
+  const [switchLoading, setSwitchLoading] = useState<Record<string, boolean>>({});
   const [tableData, setTableData] = useState<User[]>([]);
   const [resetPassword, setResetPassword] = useState(false);
   const [targetUser, setTargetUser] = useState<User>();
@@ -117,13 +123,19 @@ const UserManagement: React.FC = () => {
 
   // 搜索表单处理函数
   const handleSearch = () => {
-    loadData(pagination.pageNum, pagination.pageSize);
+    setSearchLoading(true);
+    loadData(pagination.pageNum, pagination.pageSize).finally(() => {
+      setSearchLoading(false);
+    });
   };
 
   // 重置表单处理函数
   const handleReset = () => {
     form.resetFields();
-    loadData(pagination.pageNum, pagination.pageSize);
+    setSearchLoading(true);
+    loadData(pagination.pageNum, pagination.pageSize).finally(() => {
+      setSearchLoading(false);
+    });
   };
 
   const handleTableChange = (page: any, pageSize?: any) => {
@@ -136,11 +148,16 @@ const UserManagement: React.FC = () => {
   // 处理用户状态变更
   const handleStatusChange = async (key: string, checked: boolean) => {
     console.log("修改用户状态:", key, checked);
-    await userApi.changeUserStatus({
-      Id: key,
-      Status: checked ? 1 : 0,
-    });
-    await loadData(pagination.pageNum, pagination.pageSize);
+    setSwitchLoading((prev) => ({ ...prev, [key]: true }));
+    try {
+      await userApi.changeUserStatus({
+        Id: key,
+        Status: checked ? 1 : 0,
+      });
+      await loadData(pagination.pageNum, pagination.pageSize);
+    } finally {
+      setSwitchLoading((prev) => ({ ...prev, [key]: false }));
+    }
   };
 
   // 编辑用户
@@ -218,6 +235,7 @@ const UserManagement: React.FC = () => {
             onChange={(checked) => handleStatusChange(record.id, checked)}
             checkedChildren="启用"
             unCheckedChildren="停用"
+            loading={switchLoading[record.id]}
           />
         </Space>
       ),
@@ -232,9 +250,22 @@ const UserManagement: React.FC = () => {
       title: "角色名称",
       dataIndex: "roleName",
       key: "roleName",
-      render: (roleName: string) => {
-        const color = roleName.includes("超级管理员") ? "green" : "blue";
-        return <Tag color={color}>{roleName}</Tag>;
+      render: (roleName: string, _record: User, index: number) => {
+        // 根据索引分配不同颜色
+        const colorIndex = index % roleColors.length;
+        const color = roleColors[colorIndex];
+        return (
+          <Tag 
+            color={color}
+            style={{ 
+              background: `linear-gradient(135deg, ${color}20, ${color}40)`,
+              borderColor: color,
+              color: color
+            }}
+          >
+            {roleName}
+          </Tag>
+        );
       },
     },
     { title: "个人简介", dataIndex: "note", key: "note" },
@@ -323,6 +354,7 @@ const UserManagement: React.FC = () => {
                 type="primary"
                 icon={<SearchOutlined />}
                 onClick={handleSearch}
+                loading={searchLoading}
               >
                 搜索
               </Button>
@@ -351,9 +383,10 @@ const UserManagement: React.FC = () => {
       <Table
         dataSource={tableData}
         columns={columns}
-        // className={styles["my-table"]}
+        className={styles.tableCard}
         rowKey="id"
         loading={loading}
+        locale={{ emptyText: <EmptyState description="暂无用户数据" type="search" /> }}
         pagination={{
           ...pagination,
           showTotal: (total) => `共 ${total} 条`,

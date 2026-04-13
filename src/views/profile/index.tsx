@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Card,
@@ -33,6 +33,12 @@ const Profile: React.FC = () => {
   const [userData, setUserData] = useState<UserInfo | null>(null);
   const [form] = Form.useForm();
   const [pwdForm] = Form.useForm();
+  // 保存按钮 loading 状态
+  const [saveLoading, setSaveLoading] = useState(false);
+  // 密码修改 loading 状态
+  const [pwdLoading, setPwdLoading] = useState(false);
+  // 倒计时状态（用于密码修改后的跳转提示）
+  const [, setCountdown] = useState(3);
 
   // 格式化为 YYYY-MM-DD HH:mm:ss
   const formatDateTime = (value?: string) => {
@@ -94,8 +100,10 @@ const Profile: React.FC = () => {
           <Space>
             <Button
               type="primary"
+              loading={saveLoading}
               onClick={async () => {
                 try {
+                  setSaveLoading(true);
                   const values = await form.validateFields();
                   // 调用接口保存
                   const params = { ...userData, ...values };
@@ -108,6 +116,8 @@ const Profile: React.FC = () => {
                 } catch (err) {
                   // 校验失败或接口错误
                   console.error(err);
+                } finally {
+                  setSaveLoading(false);
                 }
               }}
             >
@@ -173,8 +183,10 @@ const Profile: React.FC = () => {
           <Space>
             <Button
               type="primary"
+              loading={pwdLoading}
               onClick={async () => {
                 try {
+                  setPwdLoading(true);
                   const values = await pwdForm.validateFields();
                   // 调用修改密码接口
                   await userApi.changePassword({
@@ -183,18 +195,25 @@ const Profile: React.FC = () => {
                     NewPassword: values.newPassword,
                     ResetPassword: values.confirmPassword,
                   });
-                  message.success("密码修改成功");
+                  message.success("密码修改成功，3秒后跳转登录页");
                   pwdForm.resetFields();
                   // 清除本地登录信息，强制退出登录
                   storage.clearAll();
                   // 清除 store 中的所有状态（包括选项卡）
                   resetStore();
-                  // 延迟 500ms 后跳转到登录页，让用户看到成功提示
-                  setTimeout(() => {
-                    navigate("/login", { replace: true });
-                  }, 500);
+                  // 倒计时跳转登录页
+                  let count = 3;
+                  const timer = setInterval(() => {
+                    count -= 1;
+                    setCountdown(count);
+                    if (count <= 0) {
+                      clearInterval(timer);
+                      navigate("/login", { replace: true });
+                    }
+                  }, 1000);
                 } catch (err) {
                   console.error(err);
+                  setPwdLoading(false);
                 }
               }}
             >
@@ -216,9 +235,11 @@ const Profile: React.FC = () => {
             <h3>个人信息</h3>
           </div>
           <div className={styles.avatarSection}>
-            <Avatar size={80} style={{ backgroundColor: "#1890ff" }}>
-              {userData.nickname?.charAt(0).toUpperCase()}
-            </Avatar>
+            <div className={styles.avatarWrapper}>
+              <Avatar size={80} style={{ backgroundColor: "#1890ff" }}>
+                {userData.nickname?.charAt(0).toUpperCase()}
+              </Avatar>
+            </div>
           </div>
           <div className={styles.infoSection}>
             <div className={styles.infoItem}>

@@ -1,15 +1,14 @@
-import React from "react";
+import { useState, useEffect } from "react";
 import {
   Row,
   Col,
   Card,
-  Statistic,
   Progress,
   Button,
   List,
   Avatar,
-  Badge,
   Timeline,
+  Statistic,
 } from "antd";
 import {
   UserOutlined,
@@ -33,9 +32,20 @@ import {
   ExclamationCircleOutlined,
 } from "@ant-design/icons";
 import LargeScreenDisplay from "./components/LargeScreenDisplay";
+import PageLoading from "@/components/PageLoading";
 import styles from "./index.module.css";
 
 export default function Dashboard() {
+  // 页面级 loading 状态
+  const [pageLoading, setPageLoading] = useState(true);
+
+  // 模拟加载完成
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPageLoading(false);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
   // 匹配首页核心功能的统计数据
   const stats = [
     {
@@ -230,6 +240,11 @@ export default function Dashboard() {
       icon: <ExclamationCircleOutlined />,
     },
   ];
+
+  // 如果页面还在加载中，显示 loading 组件
+  if (pageLoading) {
+    return <PageLoading tip="加载仪表盘数据..." />;
+  }
 
   return (
     <div className={styles.dashboard}>

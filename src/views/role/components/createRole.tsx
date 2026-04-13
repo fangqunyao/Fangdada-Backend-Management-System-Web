@@ -10,10 +10,11 @@ const CreateRole = (props: Iprops) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [type, setType] = useState("");
   const [editingRoleId, setEditingRoleId] = useState<number | null>();
+  const [confirmLoading, setConfirmLoading] = useState(false);
   const [form] = Form.useForm();
   const onOk = () => {
     const values = form.getFieldsValue();
-    console.log(values);
+    setConfirmLoading(true);
     if (type === "edit") {
       const payload = {
         ...values,
@@ -23,12 +24,18 @@ const CreateRole = (props: Iprops) => {
         props.getRoleList && props.getRoleList();
         form.resetFields();
         setModalVisible(false);
+        setConfirmLoading(false);
+      }).catch(() => {
+        setConfirmLoading(false);
       });
     } else {
       roleApi.createRole(values).then(() => {
         props.getRoleList && props.getRoleList();
         form.resetFields();
         setModalVisible(false);
+        setConfirmLoading(false);
+      }).catch(() => {
+        setConfirmLoading(false);
       });
     }
   };
@@ -60,6 +67,7 @@ const CreateRole = (props: Iprops) => {
       open={modalVisible}
       onOk={onOk}
       onCancel={onCancel}
+      confirmLoading={confirmLoading}
     >
       <Form
         form={form}

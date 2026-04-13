@@ -10,6 +10,7 @@
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  animation: slideUp var(--transition-normal) ease;
 }
 
 .searchCard::before {
@@ -38,60 +39,63 @@
 }
 
 /* 岗位管理表格自定义样式 */
-.my-table {
+.myTable {
   background: var(--bg-secondary);
   border-radius: 8px;
   border: 1px solid var(--border-color);
   box-shadow: var(--card-shadow);
   overflow: hidden;
   transition: all 0.3s ease;
+  animation: slideUp var(--transition-normal) ease;
+  animation-delay: 0.1s;
+  animation-fill-mode: both;
 }
 
-.my-table :global(.ant-table-thead > tr > th) {
+.myTable :global(.ant-table-thead > tr > th) {
 	font-weight: bold;
 	background: var(--bg-primary);
 	color: var(--text-primary);
 	border-bottom: 1px solid var(--border-color);
 }
 
-.my-table :global(.ant-table-tbody > tr:hover > td) {
+.myTable :global(.ant-table-tbody > tr:hover > td) {
 	background: rgba(77, 171, 247, 0.1);
 }
 
-.my-table :global(.ant-table-cell) {
+.myTable :global(.ant-table-cell) {
 	border-right: 1px solid var(--border-color);
 	color: var(--text-primary);
 }
 
-.my-table :global(.ant-table-tbody > tr) {
+.myTable :global(.ant-table-tbody > tr) {
 	background: var(--bg-secondary);
 }
 
-.my-table :global(.ant-table-tbody > tr:nth-child(even)) {
+.myTable :global(.ant-table-tbody > tr:nth-child(even)) {
 	background: var(--bg-primary);
 }
 
-.my-table :global(.ant-pagination-item) {
+.myTable :global(.ant-pagination-item) {
 	background: var(--bg-secondary);
 	border-color: var(--border-color);
 	color: var(--text-primary);
 }
 
-.my-table :global(.ant-pagination-item:hover) {
+.myTable :global(.ant-pagination-item:hover) {
 	border-color: var(--accent-color);
 }
 
-.my-table :global(.ant-pagination-item-active) {
+.myTable :global(.ant-pagination-item-active) {
 	background: var(--accent-color);
 	border-color: var(--accent-color);
 }
 
-.my-table :global(.ant-pagination-item-active a) {
+.myTable :global(.ant-pagination-item-active a) {
 	color: white;
 }
-.my-table :global(.ant-table-row > td:last-child) {
+.myTable :global(.ant-table-row > td:last-child) {
   border-right: none;
 }
-.my-table :global(.ant-table-pagination) {
+.myTable :global(.ant-table-pagination) {
   margin-top: 16px;
 }

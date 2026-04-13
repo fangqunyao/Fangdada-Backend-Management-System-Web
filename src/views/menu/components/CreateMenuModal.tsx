@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Modal, Form, Input, Select } from "antd";
 
 interface MenuItem {
@@ -24,7 +24,7 @@ export default function CreateMenuModal({
   onOk,
 }: CreateMenuModalProps) {
   const [form] = Form.useForm();
-
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   React.useEffect(() => {
     if (visible) {
@@ -45,9 +45,12 @@ export default function CreateMenuModal({
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
+      setConfirmLoading(true);
       onOk(values);
+      setConfirmLoading(false);
     } catch (err) {
       console.log(err);
+      setConfirmLoading(false);
     }
   };
 
@@ -57,6 +60,7 @@ export default function CreateMenuModal({
       open={visible}
       onOk={handleOk}
       onCancel={onCancel}
+      confirmLoading={confirmLoading}
     >
       <Form
         form={form}
